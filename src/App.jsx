@@ -1,39 +1,13 @@
-import React,{useEffect,useId,useMemo,useRef,useState} from 'react';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {LayoutDashboard,BookOpen,Bookmark,BarChart3,CalendarCheck,FlaskConical,Lock,CheckCircle2,Play,Timer,Flame,Trophy,RotateCcw,Brain,Upload,ChevronRight,Clock,Target,Sparkles,Plus,ExternalLink,GraduationCap,ListChecks,Search,Bell,Settings,LogOut,Smartphone,ArrowRight} from 'lucide-react';
 import {STEPS,DSA,CUSTOM_STEPS,VIDEO_ID} from './data.js';
 import {load,save,pullSupabase,supabaseOn} from './store.js';
+import {CHAR_WAVE,CHAR_CELEBRATE,CHAR_THINK,CHAR_POINT} from './characters.js';
 
 const today=()=>new Date().toISOString().slice(0,10);
 const fmt=s=>`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
-function Character({size=110,variant='wave'}){const uid=useId().replace(/:/g,'');const g='g'+uid;
- const hood={wave:['#ec4899','#8b5cf6'],study:['#8b5cf6','#3b82f6'],celebrate:['#f59e0b','#ec4899'],think:['#3b82f6','#06b6d4'],point:['#06b6d4','#4ade80'],save:['#f472b6','#f59e0b']}[variant]||['#ec4899','#8b5cf6'];
- return(<svg className="character" width={size} height={size} viewBox="0 0 160 160" role="img" aria-label="Study dost character">
- <defs><linearGradient id={g} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={hood[0]}/><stop offset="1" stopColor={hood[1]}/></linearGradient></defs>
- <circle cx="80" cy="82" r="68" fill="#ffffff" opacity=".14"/><circle cx="80" cy="82" r="54" fill="#ffffff" opacity=".10"/>
- <path d="M22 132q58-16 116 0v10q-58 12-116 0z" fill="#1e1b2e" opacity=".28"/>
- {variant==='celebrate'&&<><path d="M24 34l4 10 10 1-8 7 2 10-9-6-9 6 2-10-8-7 10-1z" fill="#fbbf24"/><path d="M132 24l3 8 8 1-6 6 2 8-7-5-7 5 2-8-6-6 8-1z" fill="#4ade80"/><circle cx="140" cy="72" r="5" fill="#38bdf8"/><circle cx="18" cy="76" r="5" fill="#f472b6"/></>}
- {variant==='think'&&<><circle cx="128" cy="34" r="17" fill="#fff"/><circle cx="112" cy="52" r="8" fill="#fff"/><circle cx="102" cy="64" r="4" fill="#fff"/><text x="128" y="42" textAnchor="middle" fontSize="22" fontWeight="800" fill="#8b5cf6">?</text></>}
- {variant==='point'&&<><rect x="112" y="88" width="10" height="34" rx="3" fill="#38bdf8"/><rect x="126" y="74" width="10" height="48" rx="3" fill="#f59e0b"/><rect x="140" y="58" width="10" height="64" rx="3" fill="#ec4899"/><path d="M110 84l16-12 12 6 14-16" stroke="#4ade80" strokeWidth="4" fill="none" strokeLinecap="round"/></>}
- {/* arm wave/point */}
- {(variant==='wave'||variant==='celebrate')&&<path d="M112 92q26-18 24-44" stroke="#f2b183" strokeWidth="13" fill="none" strokeLinecap="round"/>}
- {variant==='point'&&<path d="M112 94q20-4 30-18" stroke="#f2b183" strokeWidth="13" fill="none" strokeLinecap="round"/>}
- {/* body hoodie */}
- <path d="M42 148c3-34 18-52 38-52s35 18 38 52z" fill={`url(#${g})`}/>
- <path d="M66 100h28l-4 48H70z" fill="#ffffff" opacity=".16"/>
- <path d="M42 148c3-34 18-52 38-52" stroke="#ffffff" strokeWidth="3" opacity=".25" fill="none"/>
- {/* head */}
- <circle cx="80" cy="62" r="27" fill="#f2b183"/>
- <path d="M52 58q-2-30 28-32 30 2 28 32-8-18-20-20-22-4-36 20z" fill="#241633"/>
- <circle cx="70" cy="63" r="3.4" fill="#1e1b2e"/><circle cx="90" cy="63" r="3.4" fill="#1e1b2e"/>
- <circle cx="61" cy="72" r="5" fill="#f9a8d4" opacity=".75"/><circle cx="99" cy="72" r="5" fill="#f9a8d4" opacity=".75"/>
- <path d="M71 74q9 8 18 0" stroke="#1e1b2e" strokeWidth="3.5" fill="none" strokeLinecap="round"/>
- {/* props */}
- {(variant==='wave'||variant==='study')&&<><rect x="56" y="112" width="48" height="32" rx="6" fill="#1e1b2e"/><rect x="61" y="117" width="38" height="20" rx="3" fill="#38bdf8"/><path d="M66 132l8-7 6 4 10-9" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round"/></>}
- {variant==='celebrate'&&<><path d="M62 112h36v10a18 18 0 0 1-36 0z" fill="#fbbf24"/><path d="M62 116H48a14 14 0 0 0 16 12M98 116h14a14 14 0 0 1-16 12" stroke="#f59e0b" strokeWidth="6" fill="none"/><rect x="75" y="136" width="10" height="10" fill="#f59e0b"/><rect x="64" y="146" width="32" height="6" rx="3" fill="#f59e0b"/></>}
- {variant==='think'&&<><path d="M52 116q14-8 28 0v28q-14-8-28 0z" fill="#fff"/><path d="M108 116q-14-8-28 0v28q14-8 28 0z" fill="#e0e7ff"/><path d="M80 116v28" stroke="#8b5cf6" strokeWidth="3"/></>}
- {variant==='save'&&<><path d="M64 108h32v42l-16-11-16 11z" fill="#fbbf24"/><path d="M64 108h32v10H64z" fill="#f59e0b"/></>}
- {variant==='point'&&<><circle cx="58" cy="126" r="14" fill="#fff"/><path d="M52 126l5 5 9-10" stroke="#22c55e" strokeWidth="4" fill="none" strokeLinecap="round"/></>}
- </svg>)}
+const CHAR_IMG={wave:CHAR_WAVE,study:CHAR_WAVE,celebrate:CHAR_CELEBRATE,think:CHAR_THINK,point:CHAR_POINT,save:CHAR_THINK};
+function Character({size=110,variant='wave'}){return(<img className="character" src={CHAR_IMG[variant]||CHAR_IMG.wave} width={size} height={size} alt="Study dost character" loading="lazy"/>)}
 
 export default function App(){
  const [st,setSt]=useState(load); const [view,setView]=useState('dashboard'); const [openStep,setOpenStep]=useState(null);
