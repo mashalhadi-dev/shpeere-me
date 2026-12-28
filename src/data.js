@@ -1,0 +1,63 @@
+// Luke Barousse — Data Engineer Bootcamp (27+ hours), YouTube ol9_NnC9-cc
+export const VIDEO_ID = 'ol9_NnC9-cc';
+const T = [
+ ['Bootcamp intro & data engineering map',0,'Terminal kholo, ek folder banao "de-bootcamp" aur README mein apna goal likho.','Data engineer ka asal kaam kya hai?',['Sirf dashboards banana','Data ko reliable pipeline se usable banana','Sirf Excel reports','Models train karna'],1,'Pipeline ka matlab?',['Data ka safar source se table tak','Ek chart','Ek password','Ek meeting'],0],
+ ['SQL basics: SELECT & FROM',1800,'DuckDB mein job_postings_fact se 10 rows SELECT karo.','SELECT * ka matlab?',['Saaray columns','Ek column','Table delete','Sort karna'],0,'FROM kya batata hai?',['Kaunsi table se data','Kitni rows','Rang','User ka naam'],0],
+ ['WHERE filters & comparisons',3600,'Sirf remote jobs filter karke count nikalo.','WHERE kab lagta hai?',['Rows filter karne ke liye','Table banane','Column rename','Join ke liye'],0,'<> ka matlab?',['Barabar','Barabar nahi','Bara','Chhota'],1],
+ ['ORDER BY, LIMIT & DISTINCT',5400,'Top 5 salary wali jobs ORDER BY + LIMIT se nikalo.','LIMIT kya karta hai?',['Rows ki tadaad rokta hai','Sort karta hai','Join karta hai','Delete karta hai'],0,'DISTINCT ka kaam?',['Duplicate values hatana','Sort','Count','Average'],0],
+ ['Aggregates: COUNT, AVG, SUM',7200,'Har job title ki average salary nikalo.','COUNT(*) kya ginta hai?',['Rows','Columns','Tables','Users'],0,'AVG kis par chalta hai?',['Numeric column','Text only','Date only','Boolean only'],0],
+ ['GROUP BY & HAVING',9000,'Skills ke hisaab se demand count GROUP BY se nikalo.','GROUP BY ke baad filter?',['WHERE','HAVING','LIMIT','JOIN'],1,'GROUP BY kyun?',['Har group ka summary','Sort','Delete','Rename'],0],
+ ['JOINs: INNER & LEFT',10800,'skills_dim ko skills_job_dim se join karke skill names lao.','INNER JOIN kya rakhta hai?',['Sirf matching rows','Saari rows','Koi row nahi','Duplicate'],0,'LEFT JOIN mein left table?',['Saari rows rehti hain','Delete ho jati','Sort hoti','Count hoti'],0],
+ ['Multi-table joins (Project 1 data)',12600,'Teeno tables join karke ek query likho.','Teen tables join karne ke liye?',['Do JOIN clauses','Ek WHERE','LIMIT','DISTINCT'],0,'Join key aam tor par?',['ID column','Naam','Rang','Date'],0],
+ ['Project #1: SQL EDA — Query 01 Top Demanded Skills',14400,'01_top_demanded_skills.sql likho aur CSV export karo.','Top demanded skills ke liye?',['COUNT + GROUP BY + ORDER BY DESC','Sirf SELECT','DELETE','UPDATE'],0,'CSV export kyun?',['Result share/proof ke liye','Speed','Rang','Backup only'],0],
+ ['Project #1: Query 02 Top Paying Skills',16200,'02_top_paying_skills.sql likho, salary filter ke saath.','Average salary ke liye?',['AVG(salary)','COUNT','MAX only','SUM only'],0,'NULL salary ka kya karein?',['Filter kar dein','Zero samjhein','Ignore nahi','Delete table'],0],
+ ['Project #1: Query 03 Optimal Skills',18000,'03_optimal_skills.sql: demand + salary dono mila kar.','Optimal skill matlab?',['Demand zyada + salary zyada','Sirf demand','Sirf salary','Nayi skill'],0,'Do metrics milane ke liye?',['CTE ya subquery','LIMIT','DISTINCT','CASE only'],0],
+ ['CTEs & subqueries',19800,'Ek query ko CTE (WITH) mein dobara likho.','CTE kis se shuru hota hai?',['WITH','SELECT only','FROM','JOIN'],0,'CTE ka faida?',['Query parhna asaan','Speed hamesha','Rang','Kam rows'],0],
+ ['CASE WHEN & conditional logic',21600,'Salary ko Low/Medium/High band mein CASE se rakho.','CASE WHEN kya hai?',['SQL ka if-else','Loop','Join','Index'],0,'ELSE kab chalta hai?',['Koi condition match na ho','Hamesha','Pehle','Kabhi nahi'],0],
+ ['Window functions: ROW_NUMBER',23400,'Har company ki top job ROW_NUMBER se nikalo.','ROW_NUMBER kya deta hai?',['Har row ko number partition mein','Total','Average','Rank skip'],0,'PARTITION BY matlab?',['Group ke andar hisaab','Table todna','Sort only','Filter'],0],
+ ['Window functions: RANK & running totals',25200,'Running total salary ka query likho.','RANK aur ROW_NUMBER farq?',['RANK ties par same number','Koi farq nahi','RANK slow','ROW_NUMBER text'],0,'Running total ke liye?',['SUM() OVER (ORDER BY ...)','GROUP BY','HAVING','DISTINCT'],0],
+ ['Dates & time functions',27000,'Mahinay ke hisaab se job postings count karo.','Mahina nikalne ke liye?',['EXTRACT(MONTH FROM date)','YEAR only','NOW','DATEADD'],0,'Date filter mein khayal?',['Range sahi rakho','Rang','Naam','ID'],0],
+ ['Strings & text cleaning',28800,'Skill names ko LOWER + TRIM se saaf karo.','TRIM kya karta hai?',['Extra spaces hatata','Uppercase','Join','Count'],0,'LOWER kyun?',['Matching consistent','Speed','Rang','Delete'],0],
+ ['Arrays, structs & UNNEST',30600,'Ek array column ko UNNEST karke rows banao.','UNNEST kya karta hai?',['Array ko rows mein kholta','Join','Sort','Count'],0,'Struct kya hai?',['Nested fields ka group','Table','Index','User'],0],
+ ['Data marts & modelling basics',32400,'Ek chhota star schema kagaz par banao: fact + dims.','Fact table mein?',['Measurements/events','Sirf naam','Rang','Passwords'],0,'Dimension table mein?',['Descriptive attributes','Sirf numbers','Logs','Backups'],0],
+ ['UNION ALL & combining tables',34200,'Do mahinon ki postings UNION ALL se joro.','UNION ALL duplicates?',['Rakhta hai','Hatata hai','Sort karta','Count karta'],0,'UNION ke liye columns?',['Tadaad aur type match','Naam same lazmi','ID lazmi','Date lazmi'],0],
+ ['Python basics for data',36000,'Python mein ek CSV parho aur pehli 5 rows print karo.','List aur dict farq?',['List ordered, dict key-value','Dono same','Dict ordered hamesha','List key-value'],0,'print kyun?',['Output dekhne','Save karne','Delete','Join'],0],
+ ['Python: files, CSV & JSON',37800,'Ek JSON file parh kar ek field print karo.','JSON kya hai?',['Key-value data format','Table','Chart','Password'],0,'CSV mein har row?',['Ek record','Ek column','Ek table','Ek user'],0],
+ ['Pandas: DataFrames',39600,'Pandas se jobs CSV load karke describe() chalao.','DataFrame kya hai?',['Table jaisi structure','Chart','File','Function'],0,'head() kya dikhata hai?',['Pehli rows','Aakhri','Columns only','Types'],0],
+ ['Pandas: filtering & groupby',41400,'Pandas groupby se skill demand nikalo.','groupby SQL ke kis jaisa?',['GROUP BY','JOIN','WHERE','LIMIT'],0,'Boolean filter matlab?',['Condition se rows chunnna','Sort','Merge','Plot'],0],
+ ['APIs & fetching data',43200,'Ek public API se JSON lao aur save karo.','API kya hai?',['Programs ka data mangne ka tareeqa','Table','Chart','Browser'],0,'GET request matlab?',['Data lena','Data delete','Login','Upload only'],0],
+ ['Bash & command line',45000,'Terminal se folder banao, file copy karo, ls chalao.','ls kya dikhata hai?',['Files ki list','Rang','Users','Network'],0,'cd matlab?',['Folder badalna','Copy','Delete','Count'],0],
+ ['Git & GitHub workflow',46800,'Repo banao, commit karo, GitHub push karo.','Commit kya hai?',['Changes ka snapshot','Upload only','Delete','Branch'],0,'Push matlab?',['Local commits GitHub bhejna','Pull karna','Merge','Clone'],0],
+ ['Cloud basics & storage',48600,'Cloud storage bucket ka concept apne alfaaz mein likho.','Object storage kis ke liye?',['Files/data rakhna','Compute','Login','Charts'],0,'Bucket kya hai?',['Files ka container','Table','User','Server'],0],
+ ['Data warehouses (MotherDuck/BigQuery)',50400,'Warehouse aur database ka farq 3 line mein likho.','Warehouse kis ke liye?',['Analytics queries','Transactions only','Login','Files'],0,'OLAP matlab?',['Analytical processing','Online payments','Backup','Chat'],0],
+ ['ETL vs ELT pipelines',52200,'Ek chhoti ELT pipeline ka diagram banao.','ELT mein transform kab?',['Load ke baad warehouse mein','Pehle hamesha','Kabhi nahi','Browser mein'],0,'ETL ka T?',['Transform','Table','Test','Type'],0],
+ ['dbt & transformations',54000,'dbt model ka concept: ek SELECT = ek model, likho.','dbt kya karta hai?',['SQL transformations manage','Data collect','Charts','Login'],0,'Model matlab dbt mein?',['Ek SQL select jo table/view bane','AI model','User','File'],0],
+ ['Airflow & orchestration',55800,'Ek DAG ka khaka banao: extract → load → transform.','DAG kya hai?',['Tasks ka flow graph','Table','Chart','Password'],0,'Orchestration matlab?',['Pipeline ko schedule/manage karna','Data delete','Join','Plot'],0],
+ ['Data quality & testing',57600,'Apni table par 3 quality checks likho (null, duplicate, range).','Data quality test kyun?',['Ghalat data pakarna','Speed','Rang','Size'],0,'Duplicate check kaise?',['GROUP BY + HAVING COUNT>1','LIMIT','DISTINCT only','ORDER BY'],0],
+ ['AI in data engineering',59400,'Ek RAG pipeline ka data flow 5 line mein likho.','RAG mein data ka role?',['Documents ko chunks/embeddings banana','Sirf chat','Login','Charts'],0,'Embedding kya hai?',['Text ka numeric vector','Image','Table','Password'],0],
+ ['Project #2: Python pipeline',61200,'API/CSV se data la kar saaf karke table mein load karo.','Pipeline ka pehla step?',['Extract','Chart','Delete','Login'],0,'Idempotent matlab?',['Dobara chalane par same result','Tez','Rangin','Chhota'],0],
+ ['Project #3: Warehouse + dbt capstone',63000,'Warehouse mein model banao, test lagao, README likho.','Capstone mein sab se ahem?',['End-to-end kaam karta system','Rang','Naam','Size'],0,'README kyun?',['Doosron ko samjhane/proof','Speed','Backup','Login'],0],
+];
+export const STEPS = T.map((s,i)=>({
+  id:'s'+(i+1), n:i+1, title:s[0], start:s[1], lab:s[2],
+  questions:[
+    {q:s[3],options:s[4],answer:s[5]},
+    {q:s[6],options:s[7],answer:s[8]},
+  ],
+  project: [8,34,35].includes(i) ? {name:['Project #1 — SQL EDA','Project #2 — Python Pipeline','Project #3 — Warehouse Capstone'][[8,34,35].indexOf(i)]} : null,
+}));
+export const DSA = [
+ {q:'Array mein sab se bara number dhoondhne ka best tareeqa?',options:['Ek dafa saaray dekho O(n)','Har jora compare O(n²)','Sort lazmi','Random guess'],answer:0},
+ {q:'Hash map (dict) lookup average time?',options:['O(1)','O(n)','O(n²)','O(log n) hamesha'],answer:0},
+ {q:'Do numbers ka sum target ho, tez tareeqa?',options:['Hash set se complement dhoondo','Nested loops lazmi','Sort + guess','Recursion'],answer:0},
+ {q:'String reverse karne ka simple tareeqa Python mein?',options:['s[::-1]','s.reverse()','sorted(s)','s.upper()'],answer:0},
+ {q:'Binary search kab chalta hai?',options:['Sorted array par','Kisi bhi array','Sirf text','Sirf dict'],answer:0},
+ {q:'Stack ka rule?',options:['LIFO — aakhri pehle bahar','FIFO','Random','Sorted'],answer:0},
+ {q:'Queue ka rule?',options:['FIFO — pehla pehle bahar','LIFO','Random','Bara pehle'],answer:0},
+];
+export const CUSTOM_STEPS = (title)=>[
+ {id:'c1',n:1,title:title+' — Step 1: Overview dekho',start:0,lab:'Video ka pehla hissa dekho aur 5 line notes likho.',questions:[{q:'Is topic ka main maqsad apne alfaaz mein?',options:['Samajh kar istemal karna','Sirf dekhna','Ratta','Skip'],answer:0},{q:'Notes kyun likhe?',options:['Yaad aur revision ke liye','Rang ke liye','Speed','Dikhawa'],answer:0}]},
+ {id:'c2',n:2,title:title+' — Step 2: Haath se practice',start:600,lab:'Video wala kaam khud karke dikhao, screenshot/code save karo.',questions:[{q:'Practice ka saboot kya hai?',options:['Chalta hua code/output','Sirf video dekha','Bookmark','Like'],answer:0},{q:'Atak jao to pehla step?',options:['Error parho, chhota hissa test karo','Chor do','Poora dobara','Guess'],answer:0}]},
+ {id:'c3',n:3,title:title+' — Step 3: DSA mini + visual',start:1200,lab:'Topic ka ek visual diagram banao aur ek chhota DSA sawal hal karo.',questions:[{q:'Visual diagram kyun?',options:['Samajh pakki hoti hai','Rang','Size','Speed'],answer:0},{q:'DSA practice ka faida?',options:['Problem solving tez','Ratta','Dikhawa','Koi nahi'],answer:0}]},
+ {id:'c4',n:4,title:title+' — Final Project',start:1800,lab:'Chhota project banao aur GitHub par daalo.',questions:[{q:'Project complete kab mana jaye?',options:['Link + explain-back approve ho','Sirf socha ho','Video khatam','Naam rakha'],answer:0},{q:'Explain-back kyun?',options:['Samajh ka saboot','Formality','Rang','Speed'],answer:0}],project:{name:title+' — Final Project'}},
+];
