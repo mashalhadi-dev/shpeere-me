@@ -1,7 +1,8 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {LayoutDashboard,BookOpen,Bookmark,BarChart3,CalendarCheck,FlaskConical,Lock,CheckCircle2,Play,Timer,Flame,Trophy,RotateCcw,Brain,Upload,ChevronRight,Clock,Target,Sparkles,Plus,ExternalLink,GraduationCap,ListChecks,Search,Bell,Settings,LogOut,Smartphone,ArrowRight} from 'lucide-react';
 import {STEPS,DSA,CUSTOM_STEPS,VIDEO_ID} from './data.js';
-import {load,save,pullSupabase,supabaseOn} from './store.js';
+import {load,save,syncOnLogin,supabaseOn} from './store.js';
+import {gateMode,currentSession,login,signup,setupPassword,logout} from './auth.js';
 import {CHAR_WAVE,CHAR_CELEBRATE,CHAR_THINK,CHAR_POINT} from './characters.js';
 
 const today=()=>new Date().toISOString().slice(0,10);
@@ -9,11 +10,37 @@ const fmt=s=>`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,'
 const CHAR_IMG={wave:CHAR_WAVE,study:CHAR_WAVE,celebrate:CHAR_CELEBRATE,think:CHAR_THINK,point:CHAR_POINT,save:CHAR_THINK};
 function Character({size=110,variant='wave'}){return(<img className="character" src={CHAR_IMG[variant]||CHAR_IMG.wave} width={size} height={size} alt="Study dost character" loading="lazy"/>)}
 
+function Login({onIn}){
+ const mode=gateMode();
+ const [email,setEmail]=useState(''); const [pw,setPw]=useState(''); const [pw2,setPw2]=useState('');
+ const [err,setErr]=useState(''); const [busy,setBusy]=useState(false); const [isSignup,setIsSignup]=useState(false);
+ async function go(e){e.preventDefault();setErr('');setBusy(true);
+  try{
+   if(mode==='setup'){ if(pw!==pw2) throw new Error('Dono password match nahi kar rahe'); await setupPassword(pw); }
+   else if(mode==='supabase'&&isSignup){ const d=await signup({email,password:pw}); if(!d.session){setErr('Account ban gaya — email confirm karke phir login karo');setBusy(false);return;} }
+   else await login({email,password:pw});
+   onIn();
+  }catch(x){setErr(x.message||'Kuch ghalat ho gaya')} setBusy(false);}
+ return(<div className="loginwrap"><form className="logincard" onSubmit={go}>
+  <Character size={170} variant="wave"/>
+  <div className="logo" style={{justifyContent:'center'}}><span className="coptic">ϣⲡⲏⲣⲉ</span> <span className="pink">Me</span></div>
+  <p className="muted">{mode==='setup'?'Pehli dafa hai — apna password set karo, phir yehi password lagega.':mode==='supabase'?(isSignup?'Apna account banao — phir har device par yehi login chalega.':'Wapas khush aamdeed, Muhammad.'):'Password daalo aur andar aao, Muhammad.'}</p>
+  {mode==='supabase'&&<input className="in" type="email" required placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email"/>}
+  <input className="in" type="password" required placeholder="Password" value={pw} onChange={e=>setPw(e.target.value)} autoComplete={mode==='setup'||isSignup?'new-password':'current-password'}/>
+  {mode==='setup'&&<input className="in" type="password" required placeholder="Password dobara" value={pw2} onChange={e=>setPw2(e.target.value)} autoComplete="new-password"/>}
+  {err&&<p className="loginerr">{err}</p>}
+  <button className="btn grad" disabled={busy} style={{width:'100%',justifyContent:'center'}}>{busy?'Ruko…':mode==='setup'?'Password set karo aur shuru karo':isSignup?'Account banao':'Login karo'}</button>
+  {mode==='supabase'&&<button type="button" className="linkbtn" onClick={()=>setIsSignup(!isSignup)}>{isSignup?'Pehle se account hai? Login karo':'Pehli dafa? Account banao'}</button>}
+  <p className="tiny">{supabaseOn?'Supabase connected — data har device par sync hoga.':'Abhi is device ka password hai. Supabase connect karte hi har device par yehi data milega.'}</p>
+ </form></div>)}
+
 export default function App(){
  const [st,setSt]=useState(load); const [view,setView]=useState('dashboard'); const [openStep,setOpenStep]=useState(null);
+ const [authed,setAuthed]=useState(null);
  const [timer,setTimer]=useState(null); const [left,setLeft]=useState(0); const tick=useRef(null);
  useEffect(()=>{save(st)},[st]);
- useEffect(()=>{pullSupabase().then(r=>{if(r&&Object.keys(r).length)setSt(s=>({...s,...r}))})},[]);
+ useEffect(()=>{currentSession().then(s=>setAuthed(!!s))},[]);
+ useEffect(()=>{if(authed)syncOnLogin(load()).then(r=>setSt(r))},[authed]);
  const upd=fn=>setSt(s=>{const n=JSON.parse(JSON.stringify(s));fn(n);return n});
  const addScore=(n,label)=>upd(s=>{s.scores.push({date:today(),points:n,label})});
  const points=st.scores.reduce((a,b)=>a+b.points,0);
@@ -26,10 +53,13 @@ export default function App(){
  function checkin(){if(st.checkins[today()])return;upd(s=>{s.checkins[today()]=true;s.scores.push({date:today(),points:5,label:'Hazri'})})}
  function startTimer(min){clearInterval(tick.current);setTimer(min);setLeft(min*60);tick.current=setInterval(()=>setLeft(l=>{if(l<=1){clearInterval(tick.current);upd(s=>{s.sessions.push({date:today(),minutes:min});s.scores.push({date:today(),points:min,label:'Focus '+min+' min'})});setTimer(null);return 0}return l-1}),1000)}
  const nav=[['dashboard',LayoutDashboard,'Dashboard'],['course',BookOpen,'My classes'],['revision',RotateCcw,'Revision'],['scores',BarChart3,'Scores & Hazri'],['saved',Bookmark,'Saved Videos']];
+ if(authed===null)return(<div className="loginwrap"><Character size={150} variant="wave"/></div>);
+ if(!authed)return(<Login onIn={()=>setAuthed(true)}/>);
  return(<div className="shell">
   <aside className="side"><div className="logo"><span className="coptic">ϣⲡⲏⲣⲉ</span> <span className="pink">Me</span></div>
    {nav.map(([v,I,l])=><button key={v} className={view===v?'nav on':'nav'} onClick={()=>{setView(v);setOpenStep(null)}}><I size={18}/>{l}</button>)}
    <button className="nav" onClick={()=>setView('scores')}><Settings size={18}/>Settings</button>
+   <button className="nav" onClick={async()=>{await logout();setAuthed(false)}}><LogOut size={18}/>Logout</button>
    <div className="sidecard"><Character size={118} variant="study"/><b>{streak} din streak</b><span>Roz sirf 25 minute. Bas itna hi, bhai.</span>
    <button className="btn grad" onClick={checkin}>{st.checkins[today()]?'Hazri lag gayi ✓':'Aaj ki hazri lagao'}</button></div>
    <div className="tiny">{supabaseOn?'Supabase connected':'Local mode — Supabase env lagte hi sync on'}</div></aside>

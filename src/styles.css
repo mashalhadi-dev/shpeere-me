@@ -120,3 +120,11 @@ main{padding:22px 26px 34px;max-width:1240px}
 .hero .character{border-radius:30px}
 .sidecard .character{width:100%;height:auto;aspect-ratio:1}
 .upcoming .character{border-radius:20px}
+
+/* login gate */
+.loginwrap{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(900px 600px at 20% 0%,#ec489933,transparent),radial-gradient(900px 700px at 90% 100%,#3b82f633,transparent)}
+.logincard{width:min(420px,100%);background:linear-gradient(165deg,#2c1a42,#1e1230);border:1px solid #4c2a6b;border-radius:28px;padding:28px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;box-shadow:0 30px 70px #00000088}
+.logincard .character{border-radius:26px}
+.logincard .in{width:100%;text-align:left;margin:0}
+.loginerr{color:#fda4af;font-size:13px;margin:0}
+.linkbtn{background:none;border:none;color:#c4b5fd;font-size:13px;cursor:pointer;text-decoration:underline}
