@@ -1,11 +1,39 @@
-import React,{useEffect,useMemo,useRef,useState} from 'react';
+import React,{useEffect,useId,useMemo,useRef,useState} from 'react';
 import {LayoutDashboard,BookOpen,Bookmark,BarChart3,CalendarCheck,FlaskConical,Lock,CheckCircle2,Play,Timer,Flame,Trophy,RotateCcw,Brain,Upload,ChevronRight,Clock,Target,Sparkles,Plus,ExternalLink,GraduationCap,ListChecks,Search,Bell,Settings,LogOut,Smartphone,ArrowRight} from 'lucide-react';
 import {STEPS,DSA,CUSTOM_STEPS,VIDEO_ID} from './data.js';
 import {load,save,pullSupabase,supabaseOn} from './store.js';
 
 const today=()=>new Date().toISOString().slice(0,10);
 const fmt=s=>`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
-function Character({size=110}){return(<svg width={size} height={size} viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="34" r="20" fill="#fbbf24"/><path d="M38 30a22 22 0 0 1 44 0l-6-14a26 26 0 0 0-32 0z" fill="#312e81"/><circle cx="53" cy="34" r="3" fill="#1e1b2e"/><circle cx="67" cy="34" r="3" fill="#1e1b2e"/><path d="M52 44q8 6 16 0" stroke="#1e1b2e" strokeWidth="3" fill="none" strokeLinecap="round"/><path d="M30 112c2-26 14-40 30-40s28 14 30 40z" fill="url(#g)"/><rect x="44" y="84" width="32" height="22" rx="4" fill="#1e1b2e"/><rect x="48" y="88" width="24" height="14" rx="2" fill="#38bdf8"/><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stopColor="#ec4899"/><stop offset=".55" stopColor="#8b5cf6"/><stop offset="1" stopColor="#3b82f6"/></linearGradient></defs></svg>)}
+function Character({size=110,variant='wave'}){const uid=useId().replace(/:/g,'');const g='g'+uid;
+ const hood={wave:['#ec4899','#8b5cf6'],study:['#8b5cf6','#3b82f6'],celebrate:['#f59e0b','#ec4899'],think:['#3b82f6','#06b6d4'],point:['#06b6d4','#4ade80'],save:['#f472b6','#f59e0b']}[variant]||['#ec4899','#8b5cf6'];
+ return(<svg className="character" width={size} height={size} viewBox="0 0 160 160" role="img" aria-label="Study dost character">
+ <defs><linearGradient id={g} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={hood[0]}/><stop offset="1" stopColor={hood[1]}/></linearGradient></defs>
+ <circle cx="80" cy="82" r="68" fill="#ffffff" opacity=".14"/><circle cx="80" cy="82" r="54" fill="#ffffff" opacity=".10"/>
+ <path d="M22 132q58-16 116 0v10q-58 12-116 0z" fill="#1e1b2e" opacity=".28"/>
+ {variant==='celebrate'&&<><path d="M24 34l4 10 10 1-8 7 2 10-9-6-9 6 2-10-8-7 10-1z" fill="#fbbf24"/><path d="M132 24l3 8 8 1-6 6 2 8-7-5-7 5 2-8-6-6 8-1z" fill="#4ade80"/><circle cx="140" cy="72" r="5" fill="#38bdf8"/><circle cx="18" cy="76" r="5" fill="#f472b6"/></>}
+ {variant==='think'&&<><circle cx="128" cy="34" r="17" fill="#fff"/><circle cx="112" cy="52" r="8" fill="#fff"/><circle cx="102" cy="64" r="4" fill="#fff"/><text x="128" y="42" textAnchor="middle" fontSize="22" fontWeight="800" fill="#8b5cf6">?</text></>}
+ {variant==='point'&&<><rect x="112" y="88" width="10" height="34" rx="3" fill="#38bdf8"/><rect x="126" y="74" width="10" height="48" rx="3" fill="#f59e0b"/><rect x="140" y="58" width="10" height="64" rx="3" fill="#ec4899"/><path d="M110 84l16-12 12 6 14-16" stroke="#4ade80" strokeWidth="4" fill="none" strokeLinecap="round"/></>}
+ {/* arm wave/point */}
+ {(variant==='wave'||variant==='celebrate')&&<path d="M112 92q26-18 24-44" stroke="#f2b183" strokeWidth="13" fill="none" strokeLinecap="round"/>}
+ {variant==='point'&&<path d="M112 94q20-4 30-18" stroke="#f2b183" strokeWidth="13" fill="none" strokeLinecap="round"/>}
+ {/* body hoodie */}
+ <path d="M42 148c3-34 18-52 38-52s35 18 38 52z" fill={`url(#${g})`}/>
+ <path d="M66 100h28l-4 48H70z" fill="#ffffff" opacity=".16"/>
+ <path d="M42 148c3-34 18-52 38-52" stroke="#ffffff" strokeWidth="3" opacity=".25" fill="none"/>
+ {/* head */}
+ <circle cx="80" cy="62" r="27" fill="#f2b183"/>
+ <path d="M52 58q-2-30 28-32 30 2 28 32-8-18-20-20-22-4-36 20z" fill="#241633"/>
+ <circle cx="70" cy="63" r="3.4" fill="#1e1b2e"/><circle cx="90" cy="63" r="3.4" fill="#1e1b2e"/>
+ <circle cx="61" cy="72" r="5" fill="#f9a8d4" opacity=".75"/><circle cx="99" cy="72" r="5" fill="#f9a8d4" opacity=".75"/>
+ <path d="M71 74q9 8 18 0" stroke="#1e1b2e" strokeWidth="3.5" fill="none" strokeLinecap="round"/>
+ {/* props */}
+ {(variant==='wave'||variant==='study')&&<><rect x="56" y="112" width="48" height="32" rx="6" fill="#1e1b2e"/><rect x="61" y="117" width="38" height="20" rx="3" fill="#38bdf8"/><path d="M66 132l8-7 6 4 10-9" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round"/></>}
+ {variant==='celebrate'&&<><path d="M62 112h36v10a18 18 0 0 1-36 0z" fill="#fbbf24"/><path d="M62 116H48a14 14 0 0 0 16 12M98 116h14a14 14 0 0 1-16 12" stroke="#f59e0b" strokeWidth="6" fill="none"/><rect x="75" y="136" width="10" height="10" fill="#f59e0b"/><rect x="64" y="146" width="32" height="6" rx="3" fill="#f59e0b"/></>}
+ {variant==='think'&&<><path d="M52 116q14-8 28 0v28q-14-8-28 0z" fill="#fff"/><path d="M108 116q-14-8-28 0v28q14-8 28 0z" fill="#e0e7ff"/><path d="M80 116v28" stroke="#8b5cf6" strokeWidth="3"/></>}
+ {variant==='save'&&<><path d="M64 108h32v42l-16-11-16 11z" fill="#fbbf24"/><path d="M64 108h32v10H64z" fill="#f59e0b"/></>}
+ {variant==='point'&&<><circle cx="58" cy="126" r="14" fill="#fff"/><path d="M52 126l5 5 9-10" stroke="#22c55e" strokeWidth="4" fill="none" strokeLinecap="round"/></>}
+ </svg>)}
 
 export default function App(){
  const [st,setSt]=useState(load); const [view,setView]=useState('dashboard'); const [openStep,setOpenStep]=useState(null);
@@ -28,8 +56,7 @@ export default function App(){
   <aside className="side"><div className="logo"><span className="coptic">ϣⲡⲏⲣⲉ</span> <span className="pink">Me</span></div>
    {nav.map(([v,I,l])=><button key={v} className={view===v?'nav on':'nav'} onClick={()=>{setView(v);setOpenStep(null)}}><I size={18}/>{l}</button>)}
    <button className="nav" onClick={()=>setView('scores')}><Settings size={18}/>Settings</button>
-   <div className="dlcard"><Character size={64}/><b>ϣⲡⲏⲣⲉ Me mobile par bhi</b><span><Smartphone size={13}/> Browser mein kholo, hazri kahin se bhi</span></div>
-   <div className="sidecard"><Character size={86}/><b>{streak} din streak</b><span>Roz hazri lagao, streak mat todo.</span>
+   <div className="sidecard"><Character size={118} variant="study"/><b>{streak} din streak</b><span>Roz sirf 25 minute. Bas itna hi, bhai.</span>
    <button className="btn grad" onClick={checkin}>{st.checkins[today()]?'Hazri lag gayi ✓':'Aaj ki hazri lagao'}</button></div>
    <div className="tiny">{supabaseOn?'Supabase connected':'Local mode — Supabase env lagte hi sync on'}</div></aside>
   <main>
@@ -44,8 +71,9 @@ export default function App(){
  </div>)}
 
 function Dashboard(p){const dsa=DSA[new Date().getDate()%DSA.length];const [sel,setSel]=useState(null);
- const maxG=Math.max(...p.grade,10),maxW=Math.max(...p.week.map(x=>x.min),10);
- const pts=p.grade.map((v,i)=>`${i*36},${90-v/maxG*80}`).join(' ');
+ const maxG=Math.max(...p.grade,50),maxW=Math.max(...p.week.map(x=>x.min),25);
+ const pts=p.grade.map((v,i)=>`${i*36},${88-Math.min(76,v/maxG*76)}`).join(' ');
+ const ghost=p.grade.map((_,i)=>`${i*36},${78-i*4.6-Math.sin(i*1.1)*7}`).join(' ');
  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  const now=new Date();const mlabels=p.grade.map((_,i)=>months[(now.getMonth()-11+i+12)%12]);
  const pct=Math.round(p.doneCount/36*100);
@@ -64,17 +92,23 @@ function Dashboard(p){const dsa=DSA[new Date().getDate()%DSA.length];const [sel,
   <div className="row"><button className="btn white" onClick={()=>{p.setView('course');p.setOpenStep(p.current)}}><Play size={16}/> Shuru karo</button>
   <button className="btn ghost" onClick={p.checkin}><CalendarCheck size={16}/>{p.st.checkins[today()]?'Hazir ✓':'Hazri lagao'}</button>
   <span className="btn ghost"><Timer size={16}/> Timer 25:00</span></div></div>
-  <Character size={150}/></section>
+  <Character size={190} variant="wave"/></section>
  <div className="stat3">
   <div className="card stat"><div className="statnum">{pct}%</div><span className="muted">COURSE</span></div>
   <div className="card stat"><div className="statnum">{p.points.toLocaleString()}</div><span className="muted">SCORE</span></div>
   <div className="card stat"><div className="statnum green">{p.st.checkins[today()]?'Hazir ✓':'—'}</div><span className="muted">AAJ KI HAZRI</span></div>
  </div>
  <div className="card"><div className="cardhead"><h3>Monthly Grade</h3><span className="muted">Score {p.points} · accuracy {p.accuracy}%</span></div>
-  <svg viewBox="0 0 400 118" className="chart"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ec4899" stopOpacity=".85"/><stop offset="1" stopColor="#8b5cf6" stopOpacity=".05"/></linearGradient></defs>
-  {[25,50,75].map(y=><line key={y} x1="0" x2="400" y1={y} y2={y} stroke="#38244d" strokeDasharray="3 4"/>)}
-  <polygon points={`0,100 ${pts} 396,100`} fill="url(#ag)"/><polyline points={pts} fill="none" stroke="#f472b6" strokeWidth="3"/>
-  {mlabels.map((m,i)=><text key={i} x={i*36} y="114" fill="#b8a8cc" fontSize="9">{m}</text>)}</svg></div>
+  <svg viewBox="0 0 400 118" className="chart" role="img" aria-label="Monthly grade chart"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ec4899" stopOpacity=".8"/><stop offset="1" stopColor="#8b5cf6" stopOpacity=".04"/></linearGradient><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stopColor="#8b5cf6"/><stop offset="1" stopColor="#38bdf8"/></linearGradient></defs>
+  {[18,42,66,90].map(y=><line key={y} x1="0" x2="400" y1={y} y2={y} stroke="#38244d" strokeDasharray="3 4"/>)}
+  <polygon points={`0,96 ${ghost} 396,96`} fill="url(#ag)" opacity=".55"/>
+  <polyline points={ghost} fill="none" stroke="url(#gg)" strokeWidth="2.5" strokeDasharray="6 5" strokeLinecap="round"/>
+  <polyline points={pts} fill="none" stroke="#f472b6" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>
+  {p.grade.map((v,i)=><circle key={i} cx={i*36} cy={88-Math.min(76,v/maxG*76)} r={i===11?5:3} fill="#fff" stroke="#ec4899" strokeWidth="2.5"/>)}
+  <text x="238" y="20" fill="#c4b5fd" fontSize="10" fontWeight="700">target curve</text>
+  <text x="330" y="78" fill="#f9a8d4" fontSize="10" fontWeight="700">tum yahan ho</text>
+  {mlabels.map((m,i)=><text key={i} x={Math.min(i*36,378)} y="114" fill="#b8a8cc" fontSize="9">{m}</text>)}</svg>
+  <p className="muted chartnote">Dashed line tumhara target hai — roz ke points se pink line usay pakray gi.</p></div>
  <div className="grid2">
   <div className="card"><h3>Weekly Spent Hours</h3><div className="bars">{p.week.map((x,i)=><div key={i} className="barwrap"><div className="bar" style={{height:Math.max(6,x.min/maxW*90),background:`linear-gradient(180deg,${['#38bdf8','#8b5cf6','#ec4899','#f59e0b','#4ade80','#f472b6','#60a5fa'][i]},#8b5cf6)`}}/><span>{x.d}</span></div>)}</div><span className="muted">Is haftay {p.week.reduce((a,b)=>a+b.min,0)} minute focus</span></div>
   <div className="card"><h3>Total Improvement</h3><div className="donutrow"><div className="donut" style={{background:`conic-gradient(#ec4899 0 35%,#8b5cf6 35% 60%,#38bdf8 60% 80%,#f59e0b 80% 100%)`}}><div>{pct}%<small>Average</small></div></div>
@@ -96,7 +130,7 @@ function Dashboard(p){const dsa=DSA[new Date().getDate()%DSA.length];const [sel,
    <div className="feed"><span className="spill violet">Roz</span><div><b>Revision + DSA</b><p className="muted">Purane topics se sawal roz — bhoolna mushkil.</p></div></div></div>
  </div>
  <h3 className="sectitle">Upcoming Courses</h3>
- <div className="grid3">{upcoming.map((s,i)=><div key={s.id} className={'card upcoming g'+i}><b>Step {s.n}</b><p>{s.title}</p><span>Video {fmt(s.start)} se · lab + sawal</span></div>)}</div>
+ <div className="grid3">{upcoming.map((s,i)=><div key={s.id} className={'card upcoming g'+i}>{i===1&&<Character size={72} variant="celebrate"/>}<b>Step {s.n}</b><p>{s.title}</p><span>Video {fmt(s.start)} se · lab + sawal</span></div>)}</div>
  <div className="feat4">
   {[['Lab + DSA','Har step ke neeche lab, chhota DSA sawal, visual diagram',FlaskConical],['Roz revision','Purane topics se sawal roz',RotateCcw],['Saved videos','Link save karo, decide ho to full course',Bookmark],['Scores & hazri','Roz ka log aur attendance',BarChart3]].map(([t,d,I])=>
   <div key={t} className="card feat"><I className="pinkicon"/><b>{t}</b><span className="muted">{d}</span></div>)}
@@ -112,13 +146,13 @@ function Dashboard(p){const dsa=DSA[new Date().getDate()%DSA.length];const [sel,
    {p.st.customCourses.map(c=>{const cp=Math.round(c.steps.filter(s=>p.st.done[c.id+s.id]).length/c.steps.length*100);
    return(<div key={c.id}><div className="prog"><span>{c.title}</span><b>{cp}%</b></div><div className="track"><div style={{width:cp+'%'}}/></div></div>)})}
    {!p.st.customCourses.length&&<p className="muted">Saved video se full course launch karo, yahan nazar ayega.</p>}</div>
-  <div className="card bettercard"><Character size={96}/><b>Do you want to get better results?</b><p className="muted">Roz ek step, hazri, revision. Bas yehi formula hai.</p>
+  <div className="card bettercard"><Character size={130} variant="point"/><b>Do you want to get better results?</b><p className="muted">Roz ek step, hazri, revision. Bas yehi formula hai.</p>
    <button className="btn grad" onClick={()=>{p.setView('course');p.setOpenStep(p.current)}}>Upgrade — aaj ka step</button></div>
  </aside>
  </div></div>)}
 
 
-function Course({st,open}){let unlocked=true;return(<div><h1>My Course</h1><p className="muted">Sakht rule: topic complete kiye baghair aage nahi. Project tabhi tick jab link approve ho.</p>
+function Course({st,open}){let unlocked=true;return(<div><div className="pagehead"><div><h1>My Course</h1><p className="muted">Sakht rule: topic complete kiye baghair aage nahi. Project tabhi tick jab link approve ho.</p></div><Character size={104} variant="point"/></div>
  <div className="steps">{STEPS.map(s=>{const done=st.done[s.id],can=unlocked;if(!done)unlocked=false;const sub=st.submissions[s.id];
   return(<button key={s.id} disabled={!can} className={'step '+(done?'done':can?'current':'locked')} onClick={()=>open(s)}>
    {done?<CheckCircle2 className="green"/>:can?<Play className="pinkicon"/>:<Lock className="muted"/>}
@@ -134,7 +168,7 @@ function StepView({step,st,upd,back,videoId}){const [sel,setSel]=useState({});co
  <div className="video"><iframe title="video" src={`https://www.youtube.com/embed/${videoId}?start=${step.start}&rel=0`} allowFullScreen/></div>
  <p className="muted">Video {fmt(step.start)} se shuru hoti hai. Poori video dekhni ho to YouTube par kholo. <a href={`https://youtu.be/${videoId}?t=${step.start}`} target="_blank" rel="noreferrer">YouTube <ExternalLink size={13}/></a></p>
  <div className="card"><h3><Sparkles size={17}/> Visual samjho</h3><div className="visual"><span>Source data</span><ChevronRight/><span>Pipeline</span><ChevronRight/><span>Table</span><ChevronRight/><span>Insight</span></div>
- <p className="muted">Is step ka khulasa: {step.title} — pehle dekho, phir haath se karo, phir sawal do.</p></div>
+ <div className="visualrow"><Character size={92} variant="think"/><p className="muted">Is step ka khulasa: {step.title} — pehle dekho, phir haath se karo, phir sawal do.</p></div></div>
  <div className="card"><h3><FlaskConical size={17}/> Lab — haath se karo</h3><p>{step.lab}</p>
  <button className={'btn '+(lab?'grad':'ghost')} onClick={()=>{if(st.done[step.id])return;upd(s=>{s.lab[step.id]=!s.lab[step.id]})}}>{lab?'Lab ho gayi ✓':'Lab ho gayi, tick lagao'}</button></div>
  <div className="card"><h3><ListChecks size={17}/> Check sawal — sahi jawab lazmi</h3>
@@ -156,28 +190,29 @@ function StepView({step,st,upd,back,videoId}){const [sel,setSel]=useState({});co
 
 function Revision({st,upd}){const learned=STEPS.filter(s=>st.done[s.id]);const qs=learned.flatMap(s=>s.questions.map(q=>({...q,step:s.title}))).slice(-6);
  const [sel,setSel]=useState({});
- if(!qs.length)return(<div><h1>Daily Revision</h1><div className="card">Abhi koi step complete nahi. Pehla step complete karo, phir roz yahan purane sawal ayenge.</div></div>);
- return(<div><h1>Daily Revision</h1><p className="muted">Seekhe hue topics se sawal — bhoolna mushkil.</p>
+ if(!qs.length)return(<div><h1>Daily Revision</h1><div className="card emptystate"><Character size={150} variant="think"/><b>Abhi revision khaali hai</b><p className="muted">Pehla step complete karo, phir roz yahan purane sawal ayenge — dost tumhara wait kar raha hai.</p></div></div>);
+ return(<div><div className="pagehead"><div><h1>Daily Revision</h1><p className="muted">Seekhe hue topics se sawal — bhoolna mushkil.</p></div><Character size={104} variant="think"/></div>
  {qs.map((q,qi)=><div className="card" key={qi}><small className="muted">{q.step}</small><p><b>{q.q}</b></p>
  {q.options.map((o,i)=><button key={i} className={'opt '+(sel[qi]===i?(i===q.answer?'right':'wrong'):'')} onClick={()=>{if(sel[qi]!==undefined)return;setSel({...sel,[qi]:i});if(i===q.answer)upd(s=>{const k=today()+'-'+q.q;if(!s.revision[k]){s.revision[k]=true;s.scores.push({date:today(),points:5,label:'Revision sahi'})}})}}>{o}</button>)}</div>)}</div>)}
 
 function Scores({st,points,accuracy}){const days=[];for(let i=27;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10))}
- return(<div><h1>Scores & Hazri Log</h1><div className="grid3">
+ return(<div><div className="pagehead"><div><h1>Scores & Hazri Log</h1><p className="muted">Tumhari mehnat ka record — har point kamaaya hua hai.</p></div><Character size={112} variant="celebrate"/></div><div className="grid3">
  <div className="card center"><Trophy className="pinkicon"/><div className="big">{points}</div><span className="muted">Total points</span></div>
  <div className="card center"><Target className="pinkicon"/><div className="big">{accuracy}%</div><span className="muted">Sawal accuracy</span></div>
  <div className="card center"><Clock className="pinkicon"/><div className="big">{st.sessions.reduce((a,b)=>a+b.minutes,0)}</div><span className="muted">Focus minutes</span></div></div>
  <div className="card"><h3>28 din hazri calendar</h3><div className="cal">{days.map(d=><div key={d} className={'day '+(st.checkins[d]?'on':'')} title={d}>{d.slice(8)}</div>)}</div></div>
  <div className="card"><h3>Score entries</h3>{[...st.scores].reverse().slice(0,30).map((s,i)=><div key={i} className="sched"><span>{s.date} · {s.label}</span><b className="pink">+{s.points}</b></div>)}
- {!st.scores.length&&<p className="muted">Abhi koi entry nahi — hazri se shuru karo.</p>}</div></div>)}
+ {!st.scores.length&&<div className="emptystate"><Character size={110} variant="celebrate"/><p className="muted">Abhi koi entry nahi — hazri se shuru karo, trophy tumhari hai.</p></div>}</div></div>)}
 
 function Saved({st,upd}){const [url,setUrl]=useState('');const [title,setTitle]=useState('');
  const vid=u=>{const m=u.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{6,})/);return m?m[1]:null};
- return(<div><h1>Saved Videos</h1><p className="muted">Jo video/course pasand aaye, link save karo. Decide ho jaye to full course launch karo — labs, sawal, DSA, project ke saath.</p>
+ return(<div><div className="pagehead"><div><h1>Saved Videos</h1><p className="muted">Jo video/course pasand aaye, link save karo. Decide ho jaye to full course launch karo — labs, sawal, DSA, project ke saath.</p></div><Character size={112} variant="save"/></div>
  <div className="card"><input className="in" placeholder="YouTube link" value={url} onChange={e=>setUrl(e.target.value)}/>
  <input className="in" placeholder="Naam (optional)" value={title} onChange={e=>setTitle(e.target.value)}/>
  <button className="btn grad" disabled={!vid(url)} onClick={()=>{upd(s=>s.saved.push({id:Date.now()+'',url,vid:vid(url),title:title||'Saved video'}));setUrl('');setTitle('')}}><Plus size={16}/> Save karo</button></div>
  {st.saved.map(v=><div className="card savedrow" key={v.id}><img src={`https://img.youtube.com/vi/${v.vid}/mqdefault.jpg`} alt=""/><div className="grow"><b>{v.title}</b><p className="muted">{v.url}</p></div>
  <button className="btn grad" onClick={()=>upd(s=>{s.customCourses.push({id:'cc'+v.id,title:v.title,vid:v.vid,steps:CUSTOM_STEPS(v.title)});s.saved=s.saved.filter(x=>x.id!==v.id)})}><GraduationCap size={16}/> Full course launch</button></div>)}
+ {!st.saved.length&&!st.customCourses.length&&<div className="card emptystate"><Character size={140} variant="save"/><b>Koi video save nahi abhi</b><p className="muted">Pasandeeda course ka link upar daalo, bookmark dost sambhaal lega.</p></div>}
  {st.customCourses.map(c=><CustomCourse key={c.id} c={c} st={st} upd={upd}/>)}</div>)}
 
 function CustomCourse({c,st,upd}){const [open,setOpen]=useState(null);let unlocked=true;
