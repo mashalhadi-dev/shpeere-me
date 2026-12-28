@@ -54,8 +54,8 @@ function Dashboard(p){const dsa=DSA[new Date().getDate()%DSA.length];const [sel,
  let unlocked=true;const stepStates=STEPS.slice(Math.max(0,p.current.n-3),p.current.n+2);
  return(<div>
  <header className="topbar"><div className="avatar">M</div><div className="grow"><h1>Hi, Muhammad</h1><p className="muted">Data Engineering Bootcamp · Din {p.streak+1} · aaj ka sirf ek kaam</p></div>
-  <div className="search"><Search size={16}/><input placeholder="Search step, topic…"/></div>
-  <button className="iconbtn"><Bell size={18}/></button>
+  <div className="search"><Search size={16}/><input placeholder="Search step, topic…" aria-label="Search" onKeyDown={e=>{if(e.key==='Enter')p.setView('course')}}/></div>
+  <button className="iconbtn" aria-label="Notifications" onClick={p.checkin}><Bell size={18}/></button>
   <div className="pill"><Flame size={16}/> {p.streak} din streak</div></header>
  <div className="dashgrid"><div className="dashmain">
  <section className="hero"><div><span className="kicker">AAJ KA SIRF EK KAAM · 25 MINUTE</span><h2>{p.current.title}</h2>
@@ -136,7 +136,7 @@ function StepView({step,st,upd,back,videoId}){const [sel,setSel]=useState({});co
  <div className="card"><h3><Sparkles size={17}/> Visual samjho</h3><div className="visual"><span>Source data</span><ChevronRight/><span>Pipeline</span><ChevronRight/><span>Table</span><ChevronRight/><span>Insight</span></div>
  <p className="muted">Is step ka khulasa: {step.title} — pehle dekho, phir haath se karo, phir sawal do.</p></div>
  <div className="card"><h3><FlaskConical size={17}/> Lab — haath se karo</h3><p>{step.lab}</p>
- <button className={'btn '+(lab?'grad':'ghost')} onClick={()=>upd(s=>{s.lab[step.id]=!s.lab[step.id]})}>{lab?'Lab ho gayi ✓':'Lab ho gayi, tick lagao'}</button></div>
+ <button className={'btn '+(lab?'grad':'ghost')} onClick={()=>{if(st.done[step.id])return;upd(s=>{s.lab[step.id]=!s.lab[step.id]})}}>{lab?'Lab ho gayi ✓':'Lab ho gayi, tick lagao'}</button></div>
  <div className="card"><h3><ListChecks size={17}/> Check sawal — sahi jawab lazmi</h3>
  {step.questions.map((q,qi)=><div key={qi}><p><b>{qi+1}. {q.q}</b></p>{q.options.map((o,i)=>
   <button key={i} className={'opt '+(sel[qi]===i?(i===q.answer?'right':'wrong'):'')} onClick={()=>{setSel({...sel,[qi]:i});upd(s=>{s.answers[step.id+'-'+qi]={correct:i===q.answer}})}}>{o}</button>)}</div>)}
@@ -159,7 +159,7 @@ function Revision({st,upd}){const learned=STEPS.filter(s=>st.done[s.id]);const q
  if(!qs.length)return(<div><h1>Daily Revision</h1><div className="card">Abhi koi step complete nahi. Pehla step complete karo, phir roz yahan purane sawal ayenge.</div></div>);
  return(<div><h1>Daily Revision</h1><p className="muted">Seekhe hue topics se sawal — bhoolna mushkil.</p>
  {qs.map((q,qi)=><div className="card" key={qi}><small className="muted">{q.step}</small><p><b>{q.q}</b></p>
- {q.options.map((o,i)=><button key={i} className={'opt '+(sel[qi]===i?(i===q.answer?'right':'wrong'):'')} onClick={()=>{if(sel[qi]!==undefined)return;setSel({...sel,[qi]:i});if(i===q.answer)upd(s=>s.scores.push({date:today(),points:5,label:'Revision sahi'}))}}>{o}</button>)}</div>)}</div>)}
+ {q.options.map((o,i)=><button key={i} className={'opt '+(sel[qi]===i?(i===q.answer?'right':'wrong'):'')} onClick={()=>{if(sel[qi]!==undefined)return;setSel({...sel,[qi]:i});if(i===q.answer)upd(s=>{const k=today()+'-'+q.q;if(!s.revision[k]){s.revision[k]=true;s.scores.push({date:today(),points:5,label:'Revision sahi'})}})}}>{o}</button>)}</div>)}</div>)}
 
 function Scores({st,points,accuracy}){const days=[];for(let i=27;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10))}
  return(<div><h1>Scores & Hazri Log</h1><div className="grid3">
