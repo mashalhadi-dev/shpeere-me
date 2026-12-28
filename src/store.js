@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 const KEY='shpeere-me-v1';
-export const empty={done:{},lab:{},answers:{},checkins:{},scores:[],sessions:[],saved:[],customCourses:[],submissions:{},dsa:{},revision:{},_updatedAt:0};
+export const empty={done:{},lab:{},answers:{},checkins:{},scores:[],sessions:[],saved:[],customCourses:[],submissions:{},dsa:{},revision:{},review:{},codeAnswers:{},labAttempts:{},codeAttempts:{},_updatedAt:0};
 export function load(){try{return {...empty,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return {...empty}}}
 const strip=s=>{const{ _updatedAt,...rest}=s||{};return JSON.stringify(rest)};
 // Sirf tab stamp+push karo jab asal content badla ho.
@@ -55,6 +55,18 @@ export function mergeStates(a,b){
   for(const k in b.answers)if(!answers[k]||(b.answers[k]?.correct&&!answers[k]?.correct))answers[k]=b.answers[k];
   const submissions={...a.submissions};
   for(const k in b.submissions){const cur=submissions[k];if(!cur||subRank(b.submissions[k])>subRank(cur)||(subRank(b.submissions[k])===subRank(cur)&&(b.submissions[k].date||'')>(cur.date||'')))submissions[k]=b.submissions[k]}
+  const codeAnswers={...a.codeAnswers};
+  for(const k in b.codeAnswers){const cur=codeAnswers[k];if(!cur||(b.codeAnswers[k]?.correct&&!cur.correct)||((b.codeAnswers[k]?.at||0)>(cur.at||0)&&b.codeAnswers[k]?.correct===cur.correct))codeAnswers[k]=b.codeAnswers[k]}
+  const maxMap=(x={},y={})=>{const o={...x};for(const k in y)o[k]=Math.max(o[k]||0,y[k]||0);return o};
+  // SQ3R review: sab se aage wala stage jeet-ta hai, pehli exposure sab se purani rehti hai
+  const review={...a.review};
+  for(const k in b.review){const cur=review[k],n=b.review[k];
+    if(!cur)review[k]=n;
+    else{const win=(n.stage||1)>(cur.stage||1)?n:cur;const firstAt=Math.min(cur.firstAt||Infinity,n.firstAt||Infinity);
+      review[k]={...win,firstAt,reviewDueAt:firstAt+24*60*60*1000,revisionDueAt:firstAt+7*24*60*60*1000,
+        attempts:Math.max(cur.attempts||0,n.attempts||0),
+        reviewDoneAt:Math.max(cur.reviewDoneAt||0,n.reviewDoneAt||0)||undefined,
+        revisionDoneAt:Math.max(cur.revisionDoneAt||0,n.revisionDoneAt||0)||undefined}}}
   const courses=new Map();
   for(const c of[...a.customCourses,...b.customCourses]){const cur=courses.get(c.id);if(!cur||(c.steps?.length||0)>(cur.steps?.length||0))courses.set(c.id,c)}
   return{
@@ -63,7 +75,9 @@ export function mergeStates(a,b){
     checkins:unionTrue(a.checkins,b.checkins),
     dsa:unionTrue(a.dsa,b.dsa),
     revision:unionTrue(a.revision,b.revision),
-    answers,submissions,
+    answers,submissions,review,codeAnswers,
+    labAttempts:maxMap(a.labAttempts,b.labAttempts),
+    codeAttempts:maxMap(a.codeAttempts,b.codeAttempts),
     scores:unionList(a.scores,b.scores,x=>`${x.date}|${x.label}|${x.points}`),
     sessions:unionList(a.sessions,b.sessions,x=>`${x.date}|${x.minutes}`),
     saved:unionList(a.saved,b.saved,x=>x.id||x.url),

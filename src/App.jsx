@@ -4,6 +4,7 @@ import {STEPS,DSA,CUSTOM_STEPS,VIDEO_ID} from './data.js';
 import {load,save,syncNow,supabaseOn} from './store.js';
 import {gateMode,currentSession,login,signup,setupPassword,logout} from './auth.js';
 import {CHAR_WAVE,CHAR_CELEBRATE,CHAR_THINK,CHAR_POINT} from './characters.js';
+import {LabPlayground,CodeQuestion,Sq3rCard,ensureExposure,dueReviews,upcomingReviews,fmtDue} from './playground.jsx';
 
 const today=()=>new Date().toISOString().slice(0,10);
 const fmt=s=>`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
@@ -47,6 +48,10 @@ export default function App(){
   window.addEventListener('focus',sync);document.addEventListener('visibilitychange',onVis);
   return()=>{alive=false;window.removeEventListener('focus',sync);document.removeEventListener('visibilitychange',onVis)}},[authed]);
  const upd=fn=>setSt(s=>{const n=JSON.parse(JSON.stringify(s));fn(n);return n});
+ useEffect(()=>{if(!authed)return;upd(s=>{s.review=s.review||{};
+   STEPS.forEach(step=>{if(s.done[step.id]&&!s.review[step.id+'-0'])ensureExposure(s,step)});
+   (s.customCourses||[]).forEach(c=>c.steps.forEach(step=>{const full={...step,id:c.id+step.id};if(s.done[full.id]&&!s.review[full.id+'-0'])ensureExposure(s,full)}));
+ })},[authed]);
  const addScore=(n,label)=>upd(s=>{s.scores.push({date:today(),points:n,label})});
  const points=st.scores.reduce((a,b)=>a+b.points,0);
  const doneCount=STEPS.filter(s=>st.done[s.id]).length;
@@ -135,8 +140,8 @@ function Dashboard(p){const dsa=DSA[new Date().getDate()%DSA.length];const [sel,
    <h3 style={{marginTop:18}}><Brain size={17}/> Aaj ka DSA sawal</h3><p>{dsa.q}</p>
    {dsa.options.map((o,i)=><button key={i} className={'opt '+(sel===i?(i===dsa.answer?'right':'wrong'):'')} onClick={()=>{if(p.st.dsa[today()])return;setSel(i);p.upd(s=>{s.dsa[today()]=i===dsa.answer;if(i===dsa.answer)s.scores.push({date:today(),points:10,label:'DSA sahi'})})}}>{o}</button>)}
    {p.st.dsa[today()]!==undefined&&<p className="muted">{p.st.dsa[today()]?'Sahi jawab, +10 points':'Galat — sahi jawab seekh liya, kal phir'}</p>}</div>
-  <div className="card"><h3>Important Feed</h3><div className="feed"><span className="spill pink">Aaj</span><div><b>{p.current.title}</b><p className="muted">Lab + 2 sawal sahi karo, tick lo. Project ho to link approval ke liye bhejo.</p></div></div>
-   <div className="feed"><span className="spill violet">Roz</span><div><b>Revision + DSA</b><p className="muted">Purane topics se sawal roz — bhoolna mushkil.</p></div></div></div>
+  <div className="card"><h3>Important Feed</h3><div className="feed"><span className="spill pink">Aaj</span><div><b>{p.current.title}</b><p className="muted">Lab test pass + sawal + code sahi karo, tick lo. Project ho to link approval ke liye bhejo.</p></div></div>
+   <div className="feed"><span className="spill violet">SQ3R</span><div><b>Review + Revision</b><p className="muted">{dueReviews(p.st).length?dueReviews(p.st).length+' sawal due hain — Revision screen mein karo.':'Abhi kuch due nahi. Review 24 ghante baad, Revision 1 week baad ayega.'}</p></div></div></div>
  </div>
  <h3 className="sectitle">Upcoming Courses</h3>
  <div className="grid3">{upcoming.map((s,i)=><div key={s.id} className={'card upcoming g'+i}>{i===1&&<Character size={72} variant="celebrate"/>}<b>Step {s.n}</b><p>{s.title}</p><span>Video {fmt(s.start)} se · lab + sawal</span></div>)}</div>
@@ -165,24 +170,30 @@ function Course({st,open}){let unlocked=true;return(<div><div className="pagehea
  <div className="steps">{STEPS.map(s=>{const done=st.done[s.id],can=unlocked;if(!done)unlocked=false;const sub=st.submissions[s.id];
   return(<button key={s.id} disabled={!can} className={'step '+(done?'done':can?'current':'locked')} onClick={()=>open(s)}>
    {done?<CheckCircle2 className="green"/>:can?<Play className="pinkicon"/>:<Lock className="muted"/>}
-   <span className="grow"><b>Step {s.n}: {s.title}</b><small>{fmt(s.start)} · lab + 2 sawal{s.project?' · PROJECT':''}{sub?' · '+sub.status:''}</small></span>
+   <span className="grow"><b>Step {s.n}: {s.title}</b><small>{fmt(s.start)} · lab playground + 2 sawal + code{s.project?' · PROJECT':''}{sub?' · '+sub.status:''}</small></span>
    <ChevronRight/></button>)})}</div></div>)}
 
-function StepView({step,st,upd,back,videoId}){const [sel,setSel]=useState({});const [link,setLink]=useState('');const [explain,setExplain]=useState('');
+function StepView({step,st,upd,back,videoId}){
+ const [sel,setSel]=useState(()=>{const o={};step.questions.forEach((q,i)=>{const a=st.answers[step.id+'-'+i];if(a&&a.selected!==undefined)o[i]=a.selected});return o});
+ const [link,setLink]=useState('');const [explain,setExplain]=useState('');
  const lab=st.lab[step.id];const sub=st.submissions[step.id];
- const allRight=step.questions.every((q,i)=>sel[i]===q.answer);
- function complete(){upd(s=>{s.done[step.id]=true;s.scores.push({date:today(),points:step.project?50:20,label:'Step '+step.n+' complete'})})}
+ const allRight=step.questions.every((q,i)=>sel[i]===q.answer||st.answers[step.id+'-'+i]?.correct);
+ const allCode=step.questions.every((q,i)=>st.codeAnswers?.[step.id+'-code'+i]?.correct);
+ useEffect(()=>{upd(s=>ensureExposure(s,step))},[step.id]);
+ function complete(){upd(s=>{ensureExposure(s,step);if(!s.done[step.id]){s.done[step.id]=true;s.scores.push({date:today(),points:step.project?50:20,label:'Step '+step.n+' complete'})}})}
  return(<div><button className="btn ghost" onClick={back}>← Wapas</button>
  <h1>Step {step.n}: {step.title}</h1>
+ <div className="card"><h3><Sparkles size={17}/> Survey + Question pehle</h3>
+ <p className="muted">Video se pehle ye sawal zehen mein rakho, jawab video + lab mein milega:</p>
+ {step.questions.map((q,i)=><p key={i}><b>{i+1}.</b> {q.q}</p>)}</div>
  <div className="video"><iframe title="video" src={`https://www.youtube.com/embed/${videoId}?start=${step.start}&rel=0`} allowFullScreen/></div>
- <p className="muted">Video {fmt(step.start)} se shuru hoti hai. Poori video dekhni ho to YouTube par kholo. <a href={`https://youtu.be/${videoId}?t=${step.start}`} target="_blank" rel="noreferrer">YouTube <ExternalLink size={13}/></a></p>
- <div className="card"><h3><Sparkles size={17}/> Visual samjho</h3><div className="visual"><span>Source data</span><ChevronRight/><span>Pipeline</span><ChevronRight/><span>Table</span><ChevronRight/><span>Insight</span></div>
- <div className="visualrow"><Character size={92} variant="think"/><p className="muted">Is step ka khulasa: {step.title} — pehle dekho, phir haath se karo, phir sawal do.</p></div></div>
- <div className="card"><h3><FlaskConical size={17}/> Lab — haath se karo</h3><p>{step.lab}</p>
- <button className={'btn '+(lab?'grad':'ghost')} onClick={()=>{if(st.done[step.id])return;upd(s=>{s.lab[step.id]=!s.lab[step.id]})}}>{lab?'Lab ho gayi ✓':'Lab ho gayi, tick lagao'}</button></div>
- <div className="card"><h3><ListChecks size={17}/> Check sawal — sahi jawab lazmi</h3>
- {step.questions.map((q,qi)=><div key={qi}><p><b>{qi+1}. {q.q}</b></p>{q.options.map((o,i)=>
-  <button key={i} className={'opt '+(sel[qi]===i?(i===q.answer?'right':'wrong'):'')} onClick={()=>{setSel({...sel,[qi]:i});upd(s=>{s.answers[step.id+'-'+qi]={correct:i===q.answer}})}}>{o}</button>)}</div>)}
+ <p className="muted">Read: video {fmt(step.start)} se shuru hoti hai. Poori video dekhni ho to YouTube par kholo. <a href={`https://youtu.be/${videoId}?t=${step.start}`} target="_blank" rel="noreferrer">YouTube <ExternalLink size={13}/></a></p>
+ <Sq3rCard step={step} st={st}/>
+ <LabPlayground step={step} st={st} upd={upd}/>
+ <div className="card"><h3><ListChecks size={17}/> Check sawal + code sawal — dono sahi lazmi</h3>
+ {step.questions.map((q,qi)=><div key={qi} className="qblock"><p><b>{qi+1}. {q.q}</b></p>{q.options.map((o,i)=>
+  <button key={i} className={'opt '+(sel[qi]===i?(i===q.answer?'right':'wrong'):'')} onClick={()=>{setSel({...sel,[qi]:i});upd(s=>{ensureExposure(s,step);s.answers[step.id+'-'+qi]={correct:i===q.answer,selected:i}})}}>{o}</button>)}
+  <CodeQuestion step={step} qi={qi} st={st} upd={upd}/></div>)}
  </div>
  {step.project&&<div className="card"><h3><Upload size={17}/> {step.project.name} — submit karo</h3>
   {sub?<p>Status: <b>{sub.status}</b>{sub.feedback?' — '+sub.feedback:''}<br/><a href={sub.link} target="_blank" rel="noreferrer">{sub.link}</a></p>:
@@ -192,17 +203,49 @@ function StepView({step,st,upd,back,videoId}){const [sel,setSel]=useState({});co
   <p className="muted">Link Buraq approve karega tabhi project tick hoga aur agla topic khulega. Chat mein bata dena ke submit kar diya.</p></>}
   {sub&&sub.status==='rejected'&&<button className="btn ghost" onClick={()=>upd(s=>{delete s.submissions[step.id]})}>Theek karke dobara bhejo</button>}
  </div>}
- {st.done[step.id]?<div className="card greenbox"><CheckCircle2/> Step complete — tick mil gaya</div>:
- <button className="btn grad bigbtn" disabled={!lab||!allRight||(step.project&&sub?.status!=='approved')} onClick={complete}>
-  {!lab?'Pehle lab karo':!allRight?'Saaray sawal sahi karo':step.project&&sub?.status!=='approved'?'Project approval ka wait karo':'Step complete karo — tick lo'}</button>}
+ {st.done[step.id]?<div className="card greenbox"><CheckCircle2/> Step complete — tick mil gaya. Review 24 ghante baad, Revision 1 week baad Revision screen mein ayega.</div>:
+ <button className="btn grad bigbtn" disabled={!lab||!allRight||!allCode||(step.project&&sub?.status!=='approved')} onClick={complete}>
+  {!lab?'Pehle lab test pass karo':!allRight?'Saaray sawal sahi karo':!allCode?'Har sawal ka code bhi sahi likho':step.project&&sub?.status!=='approved'?'Project approval ka wait karo':'Step complete karo — tick lo'}</button>}
  </div>)}
 
-function Revision({st,upd}){const learned=STEPS.filter(s=>st.done[s.id]);const qs=learned.flatMap(s=>s.questions.map(q=>({...q,step:s.title}))).slice(-6);
- const [sel,setSel]=useState({});
- if(!qs.length)return(<div><h1>Daily Revision</h1><div className="card emptystate"><Character size={150} variant="think"/><b>Abhi revision khaali hai</b><p className="muted">Pehla step complete karo, phir roz yahan purane sawal ayenge — dost tumhara wait kar raha hai.</p></div></div>);
- return(<div><div className="pagehead"><div><h1>Daily Revision</h1><p className="muted">Seekhe hue topics se sawal — bhoolna mushkil.</p></div><Character size={104} variant="think"/></div>
- {qs.map((q,qi)=><div className="card" key={qi}><small className="muted">{q.step}</small><p><b>{q.q}</b></p>
- {q.options.map((o,i)=><button key={i} className={'opt '+(sel[qi]===i?(i===q.answer?'right':'wrong'):'')} onClick={()=>{if(sel[qi]!==undefined)return;setSel({...sel,[qi]:i});if(i===q.answer)upd(s=>{const k=today()+'-'+q.q;if(!s.revision[k]){s.revision[k]=true;s.scores.push({date:today(),points:5,label:'Revision sahi'})}})}}>{o}</button>)}</div>)}</div>)}
+function Revision({st,upd}){
+ const stepMap={};STEPS.forEach(s=>stepMap[s.id]=s);
+ (st.customCourses||[]).forEach(c=>c.steps.forEach(s=>{stepMap[c.id+s.id]={...s,id:c.id+s.id}}));
+ const due=dueReviews(st);const upcoming=upcomingReviews(st);
+ const [session,setSession]=useState([]);
+ useEffect(()=>{setSession(prev=>{const have=new Set(prev.map(x=>x.key+'-'+x.stage));
+   const add=due.filter(d=>!have.has(d.key+'-'+d.stage)).map(d=>({key:d.key,stage:d.stage}));
+   return add.length?[...prev,...add]:prev})},[due.length]);
+ if(!Object.keys(st.review||{}).length)return(<div><h1>SQ3R Revision</h1><div className="card emptystate"><Character size={150} variant="think"/><b>Abhi revision khaali hai</b><p className="muted">Pehla step kholo — Survey, Question, Read ke baad Review 24 ghante baad aur Revision 1 week baad yahan ayega.</p></div></div>);
+ return(<div><div className="pagehead"><div><h1>SQ3R Review + Revision</h1><p className="muted">Review = pehli dafa ke 24 ghante baad · Revision = 1 week baad. Sahi jawab + code = points aur hazri.</p></div><Character size={104} variant="think"/></div>
+ {!session.length&&<div className="card emptystate"><Character size={130} variant="celebrate"/><b>Abhi kuch due nahi — shabash!</b>
+ <p className="muted">{upcoming.length?'Agla due: '+fmtDue(upcoming[0].dueAt)+' ('+(upcoming[0].stage===1?'Review':'Revision')+')':'Saaray Review + Revision ho gaye.'}</p></div>}
+ {session.map(item=>{const r=st.review[item.key];if(!r)return null;const step=stepMap[r.stepId];if(!step)return null;
+   return(<ReviewItem key={item.key+'-'+item.stage} item={item} r={r} step={step} st={st} upd={upd}/>)})}
+ {!!upcoming.length&&<div className="card"><h3>Aane walay due</h3>{upcoming.slice(0,6).map(u=>{const step=stepMap[u.stepId];return(<div key={u.key} className="sched"><span>{step?step.title:u.stepId} — {u.stage===1?'Review (24h)':'Revision (7 din)'}</span><b className="pink">{fmtDue(u.dueAt)}</b></div>)})}</div>}
+ </div>)}
+
+function ReviewItem({item,r,step,st,upd}){
+ const q=step.questions[r.qi];const [sel,setSel]=useState(null);const doneRef=useRef(false);
+ const codeKey=item.key+'-stage'+item.stage;
+ const codeDone=!!st.codeAnswers?.[codeKey]?.correct;
+ const finished=(r.stage>item.stage)||(item.stage===2&&r.stage>=3);
+ useEffect(()=>{
+   if(finished||doneRef.current)return;
+   if(sel===q.answer&&codeDone){doneRef.current=true;
+     upd(s=>{const cur=s.review[item.key];if(!cur||cur.stage!==item.stage)return;
+       if(item.stage===1){cur.stage=2;cur.reviewDoneAt=Date.now()}else{cur.stage=3;cur.revisionDoneAt=Date.now()}
+       s.scores.push({date:today(),points:item.stage===1?5:10,label:(item.stage===1?'Review':'Revision')+' sahi Step '+step.n});
+       if(!s.checkins[today()]){s.checkins[today()]=true;s.scores.push({date:today(),points:5,label:'Hazri'})}
+     });}
+ },[sel,codeDone]);
+ if(finished)return(<div className="card greenbox"><CheckCircle2/> {item.stage===1?'Review':'Revision'} ho gaya — {step.title}. {item.stage===1?'Revision 1 week par ayega.':'Ye topic pakka ho gaya!'}</div>);
+ return(<div className="card"><small className="muted">{item.stage===1?'REVIEW · 24 ghante baad':'REVISION · 1 week baad'} · {step.title}</small>
+ <p><b>{q.q}</b></p>
+ {q.options.map((o,i)=><button key={i} className={'opt '+(sel===i?(i===q.answer?'right':'wrong'):'')} onClick={()=>{setSel(i);if(i!==q.answer)upd(s=>{if(s.review[item.key])s.review[item.key].attempts=(s.review[item.key].attempts||0)+1})}}>{o}</button>)}
+ {sel!==null&&sel!==q.answer&&<p className="muted">Galat — dobara socho, sahi jawab tak yahin rahega.</p>}
+ <CodeQuestion step={step} qi={r.qi} st={st} upd={upd} stateKey={codeKey} scoreLabel={(item.stage===1?'Review':'Revision')+' code Step '+step.n}/>
+ </div>)}
 
 function Scores({st,points,accuracy}){const days=[];for(let i=27;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10))}
  return(<div><div className="pagehead"><div><h1>Scores & Hazri Log</h1><p className="muted">Tumhari mehnat ka record — har point kamaaya hua hai.</p></div><Character size={112} variant="celebrate"/></div><div className="grid3">
