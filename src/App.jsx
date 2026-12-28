@@ -1,7 +1,7 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {LayoutDashboard,BookOpen,Bookmark,BarChart3,CalendarCheck,FlaskConical,Lock,CheckCircle2,Play,Timer,Flame,Trophy,RotateCcw,Brain,Upload,ChevronRight,Clock,Target,Sparkles,Plus,ExternalLink,GraduationCap,ListChecks,Search,Bell,Settings,LogOut,Smartphone,ArrowRight} from 'lucide-react';
 import {STEPS,DSA,CUSTOM_STEPS,VIDEO_ID} from './data.js';
-import {load,save,syncOnLogin,supabaseOn} from './store.js';
+import {load,save,syncNow,supabaseOn} from './store.js';
 import {gateMode,currentSession,login,signup,setupPassword,logout} from './auth.js';
 import {CHAR_WAVE,CHAR_CELEBRATE,CHAR_THINK,CHAR_POINT} from './characters.js';
 
@@ -40,7 +40,12 @@ export default function App(){
  const [timer,setTimer]=useState(null); const [left,setLeft]=useState(0); const tick=useRef(null);
  useEffect(()=>{save(st)},[st]);
  useEffect(()=>{currentSession().then(s=>setAuthed(!!s))},[]);
- useEffect(()=>{if(authed)syncOnLogin(load()).then(r=>setSt(r))},[authed]);
+ useEffect(()=>{if(!authed)return;let alive=true;
+  const sync=()=>syncNow(load()).then(r=>{if(alive)setSt(r)}).catch(()=>{});
+  sync();
+  const onVis=()=>{if(document.visibilityState==='visible')sync()};
+  window.addEventListener('focus',sync);document.addEventListener('visibilitychange',onVis);
+  return()=>{alive=false;window.removeEventListener('focus',sync);document.removeEventListener('visibilitychange',onVis)}},[authed]);
  const upd=fn=>setSt(s=>{const n=JSON.parse(JSON.stringify(s));fn(n);return n});
  const addScore=(n,label)=>upd(s=>{s.scores.push({date:today(),points:n,label})});
  const points=st.scores.reduce((a,b)=>a+b.points,0);
